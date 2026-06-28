@@ -11,15 +11,26 @@ git clone https://github.com/krepe90/dotfiles.git
 
 ## shell
 
+공통 설정은 `sh/` 아래에 두고, bash/zsh별 초기화 파일에서 source한다.
+
+```text
+sh/env.sh        # 공통 환경변수
+sh/aliases.sh    # 공통 alias
+sh/functions.sh  # 공통 함수
+```
+
 ### bash
 
 ```bash
-echo source $HOME/dotfiles/bash/.bash_profile >> $HOME/.bash_profile
+echo '. "$HOME/dotfiles/bash/.bash_profile"' >> "$HOME/.bash_profile"
 ```
 
 ### zsh
 
-TBD
+```bash
+ln -s "$HOME/dotfiles/zsh/.zprofile" "$HOME/.zprofile"
+ln -s "$HOME/dotfiles/zsh/.zshrc" "$HOME/.zshrc"
+```
 
 ## git
 

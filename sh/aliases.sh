@@ -14,3 +14,5 @@ fi
 
 alias ccc='claude --allow-dangerously-skip-permissions'
 alias cccc='claude --allow-dangerously-skip-permissions -c'
+
+alias enable-sudo-with-touchid="cat /etc/pam.d/sudo && echo 'BEFORE===================\n===================AFTER' && sudo gsed -i '1i auth sufficient pam_tid.so' /etc/pam.d/sudo && cat /etc/pam.d/sudo"
