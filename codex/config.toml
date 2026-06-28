@@ -3,14 +3,14 @@ hide_agent_reasoning = false
 model = "gpt-5.5"
 model_auto_compact_token_limit = 512000
 model_context_window = 600000
-model_reasoning_effort = "high"
+model_reasoning_effort = "xhigh"
 model_reasoning_summary = "detailed"
 model_verbosity = "low"
 personality = "pragmatic"
 sandbox_mode = "workspace-write"
 show_raw_agent_reasoning = true
 suppress_unstable_features_warning = true
-service_tier = "fast"
+service_tier = "default"
 approvals_reviewer = "guardian_subagent"
 # zsh_path = "/opt/homebrew/bin/zsh"
 
@@ -21,7 +21,7 @@ enabled = false
 apps = true
 child_agents_md = true
 codex_git_commit = true
-codex_hooks = true
+hooks = true
 enable_request_compression = true
 fast_mode = true
 general_analytics = false
@@ -51,6 +51,10 @@ network_access = true
 
 [projects."/Users/krepe90/dotfiles"]
 trust_level = "trusted"
+
+[tui]
+status_line = ["model-with-reasoning", "current-dir", "model", "project-name", "context-remaining", "five-hour-limit", "weekly-limit", "fast-mode"]
+status_line_use_colors = true
 
 [tui.model_availability_nux]
 "gpt-5.5" = 4
