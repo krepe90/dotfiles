@@ -5,15 +5,17 @@ python.uv_venv_auto = true
 # Python
 python = "3.13"
 uv = "latest"
+ruff="latest"
 
 # Node
 node = "20"
 pnpm = "latest"
 
+# rust
 rust = "latest"
 
+# tools
 aws-cli = "latest"
-ruff = "latest"
 
 [env]
 # 전역 환경변수

@@ -42,6 +42,17 @@ ln -s "$HOME/dotfiles/zsh/.zshrc" "$HOME/.zshrc"
     path = ~/dotfiles/git/.gitconfig
 ```
 
+## brew
+
+```bash
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+ln -sf ~/.dotfiles/brew/Brewfile ~
+brew bundle --file ~/Brewfile
+```
+
 ## vim
 
 ```bash

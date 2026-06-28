@@ -1,0 +1,72 @@
+# CLI
+brew "agent-browser"
+brew "bash"
+brew "bash-completion"
+brew "bat"
+brew "cmake"
+brew "direnv"
+brew "duf"
+brew "duti"
+brew "fastfetch"
+brew "ffmpeg"
+brew "gnupg"
+brew "hf"
+brew "hidapi"
+brew "htop"
+brew "httpie"
+brew "httpstat"
+brew "jq"
+brew "libfaketime"
+brew "libzip"
+brew "mas"
+brew "pinentry-mac"
+brew "rclone"
+brew "ripgrep"
+brew "scrcpy"
+brew "somo"
+brew "spoofdpi"
+brew "tree"
+brew "yt-dlp"
+brew "zellij"
+brew "zsh-completions"
+
+# Apps
+cask "aldente"
+cask "android-platform-tools"
+cask "bitwarden"
+cask "codex"
+cask "db-browser-for-sqlite"
+cask "discord"
+cask "firefox"
+cask "font-pretendard"
+cask "ghostty"
+cask "git-credential-manager"
+cask "keka"
+cask "linearmouse"
+cask "mitmproxy"
+cask "notion"
+cask "notion-calendar"
+cask "obs"
+cask "obsidian"
+cask "orbstack"
+cask "raycast"
+cask "sokim"
+cask "spotify"
+cask "tailscale-app"
+cask "telegram"
+cask "thunderbird"
+cask "visual-studio-code"
+cask "vlc"
+cask "zed"
+
+# Mac App Store
+mas "Affinity Designer 2", id: 1616831348
+mas "Affinity Photo 2", id: 1616822987
+mas "Affinity Publisher 2", id: 1606941598
+# mas "Amphetamine", id: 937984704
+mas "OneDrive", id: 823766827
+mas "WireGuard", id: 1451685025
+
+# Language/package managers
+uv "asitop"
+uv "pre-commit"
