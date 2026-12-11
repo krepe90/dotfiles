@@ -9,27 +9,63 @@ cd ~/
 git clone https://github.com/krepe90/dotfiles.git
 ```
 
+## 연결 방식
+
+관리 도구 없이 파일 성격에 따라 두 가지 방식만 쓴다.
+
+- **wrapper / include**: 다른 프로그램이 홈 파일에 내용을 덧붙이는 경우
+  (셸 rc, gitconfig). 홈 파일은 dotfiles를 불러오는 한 줄 + 머신별 설정만 둔다.
+- **symlink**: 그 외 순수 설정 파일. `ln -sfn <source> <target>` 사용.
+
+주의: target이 실제 디렉터리이면 `ln -sfn`도 그 디렉터리 안에 링크를 만들 수
+있다. 기존 대상이 dotfiles 링크인지 먼저 확인하고, 일반 파일/디렉터리이면
+백업하거나 삭제한 뒤 실행한다.
+
 ## shell
 
-공통 설정은 `sh/` 아래에 두고, bash/zsh별 초기화 파일에서 source한다.
+zsh가 기본, bash는 보조(원격 서버 등). 프레임워크(oh-my-zsh) 없이 쓴다.
 
 ```text
-sh/env.sh        # 공통 환경변수
+sh/env.sh        # 로그인 셸 환경변수, Homebrew, PATH (POSIX sh)
 sh/aliases.sh    # 공통 alias
 sh/functions.sh  # 공통 함수
+zsh/.zprofile    # env.sh 로드
+zsh/.zshrc       # 옵션, 히스토리, 자동완성, 키 바인딩, 프롬프트
+bash/.bash_profile  # env.sh 로드 후 .bashrc 로드
+bash/.bashrc        # 히스토리, 자동완성, 프롬프트
 ```
 
-### bash
+**profile과 rc의 역할 구분**
+
+| 파일 | 언제 읽나 | 무엇을 두나 |
+|---|---|---|
+| `.zprofile` / `.bash_profile` | 로그인 셸 시작 시 1회 | 환경변수, PATH (`sh/env.sh`) — export되어 자식 프로세스가 물려받음 |
+| `.zshrc` / `.bashrc` | 인터랙티브 셸마다 | 옵션, 히스토리, 자동완성, 키, alias, 함수, 프롬프트 — 상속되지 않음 |
+
+macOS 터미널(Ghostty 포함)은 로그인 셸로 시작하므로 `/etc/zprofile`(path_helper)
+→ `.zprofile` → `.zshrc` 순서로 둘 다 읽는다. 셸 안에서 다시 `zsh`를 띄우면
+`.zshrc`만 읽고 환경은 부모에게서 물려받는다. bash는 로그인 셸이 `.bashrc`를
+자동으로 읽지 않으므로 `.bash_profile`이 직접 불러온다.
+
+홈 파일은 wrapper로 둔다. OrbStack, JetBrains Toolbox 등이 자동으로 추가하는
+줄은 wrapper 아래에 그대로 남는다.
 
 ```bash
-echo '. "$HOME/dotfiles/bash/.bash_profile"' >> "$HOME/.bash_profile"
+echo '. "$HOME/dotfiles/zsh/.zprofile"'     > "$HOME/.zprofile"
+echo '. "$HOME/dotfiles/zsh/.zshrc"'        > "$HOME/.zshrc"
+echo '. "$HOME/dotfiles/bash/.bash_profile"' > "$HOME/.bash_profile"
+echo '. "$HOME/dotfiles/bash/.bashrc"'      > "$HOME/.bashrc"
 ```
 
-### zsh
+(기존 파일이 있으면 덮어쓰기 전에 머신별 내용을 확인할 것)
+
+### prompt (starship)
+
+bash/zsh 공통 프롬프트. 설치되어 있지 않으면 각 rc의 기본 프롬프트를 쓴다.
 
 ```bash
-ln -s "$HOME/dotfiles/zsh/.zprofile" "$HOME/.zprofile"
-ln -s "$HOME/dotfiles/zsh/.zshrc" "$HOME/.zshrc"
+mkdir -p "$HOME/.config"
+ln -sfn "$HOME/dotfiles/starship/starship.toml" "$HOME/.config/starship.toml"
 ```
 
 ## git
@@ -40,6 +76,12 @@ ln -s "$HOME/dotfiles/zsh/.zshrc" "$HOME/.zshrc"
 ```
 [include]
     path = ~/dotfiles/git/.gitconfig
+```
+
+전역 ignore 파일:
+
+```bash
+ln -sfn "$HOME/dotfiles/git/.gitignore" "$HOME/.gitignore"
 ```
 
 ## brew
@@ -78,14 +120,13 @@ bash ~/dotfiles/macos/system.bash
 ## vim
 
 ```bash
-ln -s ~/dotfiles/vim/.vimrc ~/.vimrc
+ln -sfn "$HOME/dotfiles/vim/.vimrc" "$HOME/.vimrc"
 ```
 
 ## Firefox
 
 ```bash
-cd ~/Library/Application Support/Firefox/Profiles/{여기에 프로필 입력}/chrome
-ln -s $HOME/dotfiles/firefox/userChrome.css ./userChrome.css
+bash ~/dotfiles/firefox/init.sh
 ```
 
 ## Claude Code
@@ -93,8 +134,8 @@ ln -s $HOME/dotfiles/firefox/userChrome.css ./userChrome.css
 ### settings
 
 ```bash
-# claude code 설정 파일 symlink로 추가
-ln -s ~/dotfiles/claude/settings.json ~/.claude/settings.json
+mkdir -p "$HOME/.claude"
+ln -sfn "$HOME/dotfiles/claude/settings.json" "$HOME/.claude/settings.json"
 ```
 
 ### slash commands
@@ -102,10 +143,17 @@ ln -s ~/dotfiles/claude/settings.json ~/.claude/settings.json
 [Claude Code: Custom slash commands](https://docs.anthropic.com/en/docs/claude-code/slash-commands#custom-slash-commands)
 
 ```bash
-# 자주 사용하는 명령어 symlink로 추가
 # claude code 내에서 `/{command}` 혹은 `/c:{command}` 형태로 사용 가능
 # c는 common의 c (별로같기도...)
-ln -s ~/dotfiles/claude/commands ~/.claude/commands/c
+mkdir -p "$HOME/.claude/commands"
+ln -sfn "$HOME/dotfiles/claude/commands" "$HOME/.claude/commands/c"
+```
+
+## Codex
+
+```bash
+mkdir -p "$HOME/.codex"
+ln -sfn "$HOME/dotfiles/codex/config.toml" "$HOME/.codex/config.toml"
 ```
 
 ## mise
@@ -116,14 +164,14 @@ curl https://mise.run | sh
 
 ```bash
 mise trust
-mkdir -p ~/.config/mise
-ln -s ~/dotfiles/mise/config.toml ~/.config/mise/config.toml
+mkdir -p "$HOME/.config/mise"
+ln -sfn "$HOME/dotfiles/mise/config.toml" "$HOME/.config/mise/config.toml"
 mise i
 ```
 
 ## ghostty
 
 ```bash
-mkdir -p ~/.config/ghostty
-ln -s ~/dotfiles/ghostty/config ~/.config/ghostty/config
+mkdir -p "$HOME/.config/ghostty"
+ln -sfn "$HOME/dotfiles/ghostty/config" "$HOME/.config/ghostty/config"
 ```

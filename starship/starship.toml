@@ -1,0 +1,108 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Minimal + Nerd Font icons. Same in bash and zsh (no right_format: bash needs
+# ble.sh for it), so the right-hand side is aligned with $fill on line 1.
+#
+#   user@host[ssh] ~/dotfiles <branch> ⇡1⇣2                      ✘ 1  <12s>  <14:32:05>
+#   %          (zsh; bash shows $, same as the fallback prompts in the rc files)
+#
+# Icons are Nerd Font glyphs (Ghostty bundles them; other terminals may need
+# a Nerd Font).
+
+add_newline = false
+
+# No right_format: zsh/.zshrc clears RPROMPT, so it would not show anyway.
+# Only modules named in `format` are rendered. Language/runtime modules are
+# left out on purpose: they exec node/rustc on every prompt (70-140ms).
+
+format = """
+$username$hostname$directory\
+$git_branch$git_status\
+$fill\
+$status$cmd_duration$jobs$time
+$shell"""
+
+[fill]
+symbol = " "
+
+# --- where ------------------------------------------------------------------
+
+# user@host: always shown to tell machines apart. Red user when root,
+# globe icon after the host when connected over SSH.
+[username]
+show_always = true
+style_user = "bold green"
+style_root = "bold red"
+format = "[$user]($style)"
+
+[hostname]
+ssh_only = false
+ssh_symbol = " "
+style = "bold green"
+format = "[@$hostname]($style)[$ssh_symbol](bold yellow) "
+
+[directory]
+style = "bold cyan"
+# Always rooted at / or ~ (also inside git repos). The last 3 dirs are kept in
+# full; anything above is shortened to its first letter: /o/h/C/b/2.19.0/share/x
+truncation_length = 3
+fish_style_pwd_dir_length = 1
+truncate_to_repo = false
+read_only = " "
+read_only_style = "red"
+format = "[$path]($style)[$read_only]($read_only_style) "
+
+# --- git --------------------------------------------------------------------
+
+[git_branch]
+symbol = " "
+style = "bold purple"
+format = "[$symbol$branch(:$remote_branch)]($style) "
+
+# Only commits ahead/behind the upstream; nothing when in sync or no upstream.
+[git_status]
+style = "yellow"
+format = "([$ahead_behind]($style) )"
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇡${ahead_count}⇣${behind_count}"
+up_to_date = ""
+
+# --- right side: last command, jobs, clock ----------------------------------
+
+# Non-zero exit code, with signal name when killed (e.g. "✘ 130 INT").
+[status]
+disabled = false
+symbol = "✘ "
+style = "bold red"
+format = "[$symbol$status( $signal_name)]($style)  "
+
+[cmd_duration]
+min_time = 2000
+style = "yellow"
+format = "[ $duration]($style)  "
+
+[jobs]
+symbol = " "
+number_threshold = 1
+style = "blue"
+format = "[$symbol$number]($style)  "
+
+[time]
+disabled = false
+time_format = "%H:%M:%S"
+style = "bright-black"
+format = "[ $time]($style)"
+
+# --- input line -------------------------------------------------------------
+
+# Shell-specific prompt char instead of $character (which can't vary by shell).
+# Failure is shown by $status on line 1, not by color here.
+# `$` is a variable sigil in starship formats, hence '\$'.
+[shell]
+disabled = false
+zsh_indicator = "%"
+bash_indicator = '\$'
+unknown_indicator = '\$'
+style = "bold green"
+format = "[$indicator]($style) "
