@@ -1,5 +1,4 @@
 [core]
-    editor = "code --wait"
     excludesfile = ~/.gitignore
     quotePath = false
     # fsmonitor = true
@@ -63,5 +62,5 @@
     st = stash
     sl = stash list --color --format='%C(yellow)%h%Creset %gs' --stat
     sp = stash pop --index
-    ss = stash save --staged
+    ss = stash push --staged
     type = cat-file -t
