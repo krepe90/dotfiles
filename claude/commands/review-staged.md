@@ -1,7 +1,7 @@
 Review staged code changes in this repository carefully and critically.
 
 Follow these steps:
-1. Use `git diff` to view the staged changes.
+1. Use `git diff --cached` to view the staged changes.
 2. Review the changes line by line, focusing on:
    - Code quality
    - Readability and maintainability

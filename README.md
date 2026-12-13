@@ -11,10 +11,13 @@ git clone https://github.com/krepe90/dotfiles.git
 
 ## 연결 방식
 
-관리 도구 없이 파일 성격에 따라 두 가지 방식만 쓴다.
+관리 도구 없이 파일 성격에 따라 세 가지 방식만 쓴다.
 
 - **wrapper / include**: 다른 프로그램이 홈 파일에 내용을 덧붙이는 경우
   (셸 rc, gitconfig). 홈 파일은 dotfiles를 불러오는 한 줄 + 머신별 설정만 둔다.
+- **sync 스크립트**: 프로그램이 설정 파일 자체를 고쳐 쓰는데 include 기능이 없는
+  경우 (Claude Code, Codex). 홈 파일은 일반 파일이고 `sync.py`가
+  저장소 기본값으로 다시 만든다.
 - **symlink**: 그 외 순수 설정 파일. `ln -sfn <source> <target>` 사용.
 
 주의: target이 실제 디렉터리이면 `ln -sfn`도 그 디렉터리 안에 링크를 만들 수
@@ -129,14 +132,31 @@ ln -sfn "$HOME/dotfiles/vim/.vimrc" "$HOME/.vimrc"
 bash ~/dotfiles/firefox/init.sh
 ```
 
-## Claude Code
+## Claude Code / Codex 설정
 
-### settings
+두 프로그램 모두 사용자 설정 파일에 머신 상태를 직접 쓰고(`/model`, auto mode
+설정, 프로젝트 신뢰 목록 등) 다른 파일을 불러오는 기능이 없다. 그래서 symlink
+대신 저장소 파일을 기본값으로 홈 파일을 다시 만든다.
+
+| 저장소 (공통 기본값) | 홈 (일반 파일) | 머신 전용으로 유지되는 키 |
+|---|---|---|
+| `claude/settings.json` | `~/.claude/settings.json` | `autoMode` |
+| `codex/config.toml` | `~/.codex/config.toml` | `[projects.*]`, `[tui.model_availability_nux]` |
 
 ```bash
-mkdir -p "$HOME/.claude"
-ln -sfn "$HOME/dotfiles/claude/settings.json" "$HOME/.claude/settings.json"
+./sync.py          # 파일별 diff를 보여주고 확인 후 씀
+./sync.py --check  # diff만 보여줌 (바뀔 게 있으면 exit 1)
+./sync.py --yes    # 묻지 않고 씀
 ```
+
+- `git pull` 뒤에 실행한다. 처음 실행하면 기존 symlink가 일반 파일로 바뀐다.
+- 머신 전용 키 외의 값은 저장소 값으로 덮어쓴다. 이 머신에서 바꾼 값(예:
+  `/model`)을 남기려면 diff를 보고 저장소에 먼저 옮긴다.
+- 이전 홈 파일은 `<파일>.bak`으로 남는다.
+- 머신 전용 키 목록은 스크립트 상단의 `CLAUDE_KEEP` / `CODEX_KEEP`.
+- PEP 723 스크립트라 `uv`로 실행된다 (python 3.12+를 uv가 맞춰 줌). uv 없이 `python3 sync.py`도 되지만 3.12 이상이어야 한다.
+
+## Claude Code
 
 ### slash commands
 
@@ -147,13 +167,6 @@ ln -sfn "$HOME/dotfiles/claude/settings.json" "$HOME/.claude/settings.json"
 # c는 common의 c (별로같기도...)
 mkdir -p "$HOME/.claude/commands"
 ln -sfn "$HOME/dotfiles/claude/commands" "$HOME/.claude/commands/c"
-```
-
-## Codex
-
-```bash
-mkdir -p "$HOME/.codex"
-ln -sfn "$HOME/dotfiles/codex/config.toml" "$HOME/.codex/config.toml"
 ```
 
 ## mise
